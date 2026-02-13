@@ -1,0 +1,45 @@
+---
+# Twingate user/group management (replaces twingate.ps1)
+#
+# Usage:
+#   List groups (twingate_list_groups defaults to false):
+#     ansible-playbook playbook.yml -e "twingate_list_groups=true"
+#   Create users from CSV:
+#     ansible-playbook playbook.yml -e "twingate_csv_path=/path/to/new-users-passwords.csv"
+#   Create users from inline CSV line (-e):
+#     ansible-playbook playbook.yml -e 'twingate_csv_line=kerboid,flast@email.com,DEVQE,First,Last,IBMC-devqe,DPP-00000'
+#   Create users from variable (e.g. extra vars or group_vars):
+#     ansible-playbook playbook.yml -e "twingate_users=[{email: user@example.com, group: MyGroup}]"
+#
+# API key: set TWINGATE_API_KEY in the environment or pass twingate_api_key via -e.
+- name: Twingate API operations
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - vars/defaults.yml
+
+  vars:
+    # Override via -e or environment; required for API calls
+    #twingate_api_key: "{{ lookup('env', 'TWINGATE_API_KEY') }}"
+    twingate_api_key: "{{ custom_token }}"
+
+  pre_tasks:
+    - name: Require API key
+      ansible.builtin.assert:
+        that: twingate_api_key is defined and (twingate_api_key | trim | length > 0)
+        fail_msg: "twingate_api_key is not set. Set TWINGATE_API_KEY in the environment or pass -e twingate_api_key=..."
+
+    - name: Confirm Twingate API key is set
+      ansible.builtin.debug:
+        msg: "Twingate API key is set ({{ (twingate_api_key | trim | length) }} characters)."
+      when: twingate_api_key is defined and (twingate_api_key | trim | length > 0)
+
+  tasks:
+    - name: List Twingate groups
+      ansible.builtin.include_tasks: tasks/list_groups.yml
+      when: twingate_list_groups | default(false) | bool
+
+    - name: Create users (from CSV or variable) and add to groups
+      ansible.builtin.include_tasks: tasks/create_users.yml

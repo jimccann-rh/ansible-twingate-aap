@@ -1,0 +1,19 @@
+---
+# Copy to group_vars/all.yml and set your values (or use -e and env vars).
+# API key: prefer environment variable TWINGATE_API_KEY.
+
+twingate_subdomain: "twname"
+
+# For create_users: either set a CSV path or a list of users.
+# CSV with header: column "Email" and optionally "Group" or "GroupName".
+# Headerless CSV (e.g. usernames-devqe.csv): set twingate_csv_headerless: true;
+#   format is Col2=email, Col6=group: kerboid,flast@email.com,DEVQE,First,Last,IBMC-devqe,DPP-00000
+# twingate_csv_path: "{{ playbook_dir }}/usernames-devqe.csv"
+# twingate_csv_headerless: true
+
+# Or define users inline (no CSV):
+# twingate_users:
+#   - email: user1@example.com
+#     group: MyGroup
+#   - email: user2@example.com
+#     group: AnotherGroup

@@ -1,0 +1,6 @@
+---
+# Run playbook against localhost (API calls from control node).
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
